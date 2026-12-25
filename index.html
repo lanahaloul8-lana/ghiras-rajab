@@ -105,6 +105,14 @@ dialog h2{margin-bottom:10px}
 .f.s{grid-template-columns:1fr 92px 42px;gap:8px}
 .f button{min-height:46px;color:#a1402f}
 .act{position:sticky;bottom:-20px;background:var(--paper);padding:12px 0 14px}
+.tw{overflow:auto;max-height:58dvh;border:1px solid var(--line);border-radius:14px;background:#fff}
+table{border-collapse:separate;border-spacing:0;font-size:.9rem;white-space:nowrap;min-width:100%}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:center;background:#fff}
+thead th{position:sticky;top:0;background:#e4efe6;z-index:1;font-weight:600}
+th:first-child{position:sticky;right:0;text-align:start;font-weight:600;z-index:1}
+thead th:first-child{z-index:2}
+tbody tr:last-child>*{background:#fbeec9;font-weight:700}
+.no{color:#b9563f}
 #toast{position:fixed;inset:auto 16px calc(22px + env(safe-area-inset-bottom));margin:auto;max-width:430px;background:#0c332c;color:#fff;border:1px solid #f6d27a88;border-radius:18px;padding:14px 18px;text-align:center;z-index:9;transform:translateY(150%);opacity:0;transition:.35s;pointer-events:none}
 #toast.on{transform:none;opacity:1}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
@@ -146,13 +154,14 @@ dialog h2{margin-bottom:10px}
   <div class="ayah"><p>﴿فَقُلْتُ اسْتَغْفِرُوا رَبَّكُمْ إِنَّهُ كَانَ غَفَّارًا﴾</p><small>سورة نوح، الآية 10</small></div>
 </main>
 <footer class="wrap noshot">
-  <div class="row"><button class="btn" id="bDay">تسجيل يوم</button><button class="btn" id="bShare">مشاركة التحديث</button><button class="btn" id="bShot">عرض للسكرين شوت</button><button class="btn" id="bSet">الإعدادات</button><button class="btn" id="bAdm" hidden>دخول المشرفة</button></div>
+  <div class="row"><button class="btn" id="bDay">تسجيل يوم</button><button class="btn" id="bShare">مشاركة التحديث</button><button class="btn" id="bShot">عرض للسكرين شوت</button><button class="btn" id="bSet">الإعدادات</button><button class="btn" id="bLog">كشف الأيام</button></div>
   <p id="upd"></p>
 </footer>
 <dialog id="dDay"><form method="dialog"><h2>تسجيل يوم</h2><label>التاريخ<input type="date" id="date" required></label><p class="sub">اكتبي عدد كل مشاركة بهاليوم. إذا اليوم مسجّل من قبل، بتطلعلك أرقامه لتعدليها.</p><div class="f" id="dayF"></div><div class="row act"><button class="btn" value="ok">حفظ</button><button class="btn line" value="no" formnovalidate>إلغاء</button></div></form></dialog>
 <dialog id="dSet"><form method="dialog"><h2>الإعدادات</h2><div class="f"><label for="sGoal">الهدف</label><input id="sGoal" type="number" min="1" inputmode="numeric" required><label for="sEnd">آخر يوم بالتحدي</label><input id="sEnd" type="date" required></div><h3>المشاركات والرصيد السابق</h3><div class="f s" id="setF"></div><button class="btn line" type="button" id="addP">إضافة مشاركة</button><div class="row act"><button class="btn" value="ok">حفظ</button><button class="btn line" value="no" formnovalidate>إلغاء</button></div></form></dialog>
 <dialog id="dShare"><form method="dialog"><h2>مشاركة التحديث</h2><div id="shLink"><p>ابعتي الرابط للمجموعة: بيفتح عندهن بآخر الأرقام.</p><div class="row" style="margin:10px 0 20px"><button type="button" class="btn" id="mkLink">مشاركة الرابط</button><button type="button" class="btn line" id="cpLink">نسخ الرابط</button></div></div><p>أو نزّلي نسخة من الموقع فيها آخر الأرقام. ابعتيها كملف عالواتساب، أو ارفعيها مكان القديمة.</p><div class="row" style="margin:10px 0 20px"><button type="button" class="btn" id="mkFile">تنزيل ملف الموقع</button></div><button class="btn line">إغلاق</button></form></dialog>
-<dialog id="dAdm"><form method="dialog"><h2>التحديث التلقائي</h2><p>الصقي مفتاح GitHub الخاص بهالمستودع. بينحفظ على جهازك بس، وبعدها كل تعديل بتحفظيه بيوصل للكل على نفس الرابط.</p><label style="display:block;margin:12px 0">المفتاح<input id="tok" type="password" autocomplete="off" dir="ltr" required></label><div class="row act"><button class="btn" type="button" id="admOk">ربط</button><button class="btn line" type="button" id="admOut">إلغاء الربط</button><button class="btn line" value="no" formnovalidate>إغلاق</button></div></form></dialog>
+<dialog id="dAdm"><form method="dialog"><input id="tok" type="password" autocomplete="off" dir="ltr" aria-label="المفتاح" required><div class="row" style="margin-top:12px"><button class="btn" type="button" id="admOk">دخول</button><button class="btn line" type="button" id="admOut">خروج</button><button class="btn line" value="no" formnovalidate>إغلاق</button></div></form></dialog>
+<dialog id="dLog"><form method="dialog"><h2>كشف الأيام</h2><div class="tw"><table id="logT" class="num"></table></div><p class="sub" id="logN"></p><div class="row act"><button class="btn">إغلاق</button></div></form></dialog>
 <div id="toast" role="status"></div>
 <canvas id="fx"></canvas>
 <script>
@@ -191,7 +200,7 @@ async function push(){
       if(R&&R.t>Number(store.get(PEND)||S.t)&&R.t!=S.t&&!confirm('في تحديث أحدث انحفظ من جهاز تاني. بدك تستبدليه بأرقامك؟')){S=R;store.set(KEY,JSON.stringify(S));store.set(PEND,'');draw();setNote('');return false}}
     const sent=S.t,p=await api(TK,'PUT',JSON.stringify({message:'update',content:btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(S)))),sha}));
     if(!p.ok)throw p.status;if(S.t==sent)store.set(PEND,'');ok=true;live=true;setNote('انبعت، وبيوصل للكل خلال دقيقة أو دقيقتين');
-  }catch(e){setNote('ما انبعت التحديث');toast(e==401||e==403||e==404?'المفتاح غلط أو منتهي أو ما عنده صلاحية. جدديه من «دخول المشرفة».':'ما وصل التحديث للموقع. تأكدي من النت، ورح يعيد المحاولة لحاله.',6500)}
+  }catch(e){setNote('ما انبعت التحديث');toast(e==401||e==403||e==404?'المفتاح غلط أو منتهي أو ما عنده صلاحية. جربي مفتاح جديد.':'ما وصل التحديث للموقع. تأكدي من النت، ورح يعيد المحاولة لحاله.',6500)}
   finally{busy=false;if(again){again=false;setTimeout(push,0)}}
   return ok}
 async function pull(){
@@ -202,7 +211,7 @@ async function pull(){
     else if(first)admin();
   }catch(e){}
   if(TK&&store.get(PEND))push()}
-function admin(){const ro=live&&!TK;for(const i of['bDay','bSet','bShare'])$(i).hidden=ro;$('bAdm').hidden=!GH;$('bAdm').textContent=TK?'التحديث التلقائي مفعّل':'دخول المشرفة';$('admOut').hidden=!TK}
+function admin(){const ro=GH&&!TK;for(const i of['bDay','bSet','bShare','bLog'])$(i).hidden=!!ro;$('admOut').hidden=!TK}
 const stamp=()=>{$('upd').textContent=[S.t>1e6?'آخر تحديث: '+new Date(S.t).toLocaleString('ar-SY-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}):'',note].filter(Boolean).join('. ')};
 const dates=()=>Object.keys(S.log).sort();
 const tot=i=>S.p[i][1]+dates().reduce((a,d)=>a+S.log[d][i],0);
@@ -362,7 +371,13 @@ $('mkFile').onclick=()=>{const j=JSON.stringify(S).replace(/</g,'\\u003c');
 $('bShot').onclick=()=>{document.body.classList.add('shot');scrollTo(0,0);toast('خدي السكرين شوت، وبعدها اضغطي بأي مكان للرجوع',2500);setTimeout(()=>addEventListener('click',e=>{e.stopPropagation();e.preventDefault();document.body.classList.remove('shot')},{once:true,capture:true}),50)};
 $('filter').onchange=e=>{F=e.target.value;draw()};
 addEventListener('hashchange',()=>{const h=fromHash();if(h&&h.t>=S.t){S=h;store.set(KEY,JSON.stringify(S));draw()}});
-$('bAdm').onclick=()=>{$('tok').value='';$('dAdm').showModal()};
+let hc=0,ht;document.querySelector('h1').onclick=()=>{if(!GH)return;clearTimeout(ht);ht=setTimeout(()=>hc=0,1500);if(++hc>=5){hc=0;$('tok').value='';$('dAdm').showModal()}};
+$('bLog').onclick=()=>{const ds=dates(),t=$('logT'),row=(c,h)=>{const tr=document.createElement('tr');c.forEach((x,i)=>{const e=document.createElement(h||!i?'th':'td');e.textContent=x;if(x==='–')e.className='no';tr.append(e)});return tr};
+  const H=document.createElement('thead'),B=document.createElement('tbody'),dn=d=>new Date(d+'T12:00').toLocaleDateString('ar-SY-u-nu-latn',{weekday:'short'})+' '+(+d.slice(8))+'/'+(+d.slice(5,7));
+  H.append(row(['الاسم',...ds.map(dn),'قبل','المجموع'],1));
+  S.p.map((p,i)=>i).sort((a,b)=>tot(b)-tot(a)).forEach(i=>B.append(row([S.p[i][0],...ds.map(d=>S.log[d][i]?fmt(S.log[d][i]):'–'),fmt(S.p[i][1]),fmt(tot(i))])));
+  B.append(row(['الكل',...ds.map(d=>fmt(S.log[d].reduce((a,b)=>a+b,0))),fmt(S.p.reduce((a,p)=>a+p[1],0)),fmt(sum())]));
+  t.replaceChildren(H,B);$('logN').textContent='«قبل» هو الرصيد السابق للتسجيل اليومي. لتصحيح رقم: «تسجيل يوم» واختاري تاريخه.';$('dLog').showModal()};
 $('admOk').onclick=async()=>{const v=$('tok').value.trim();if(!v)return $('tok').focus();TK=v;$('dAdm').close();
   if(live){try{const x=await fetch('data.json?'+Date.now(),{cache:'no-store'}),R=x.ok&&parse(await x.text());if(R&&R.t>S.t)S=R}catch(e){}}
   else S.t=Date.now();
